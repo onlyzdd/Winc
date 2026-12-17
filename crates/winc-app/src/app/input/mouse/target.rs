@@ -99,6 +99,8 @@ impl App {
         let l = &self.layout;
         let mut client = vec![
             l.sidebar_button,
+            self.chat.toggle,
+            self.chat.card,
             l.terminal_divider,
             l.other_terminal_divider,
             l.split_divider,
@@ -313,6 +315,7 @@ impl App {
             Target::Splitter => Hover::Splitter,
             Target::TreeTool(tool) => Hover::TreeTool(tool),
             Target::ProjectName => Hover::ProjectName,
+            Target::Chat(hit) => Hover::Chat(hit),
             Target::SidebarButton => Hover::SidebarButton,
             Target::NewTab => Hover::NewTab,
             Target::TabList => Hover::TabList,
@@ -554,6 +557,9 @@ impl App {
                 .search_preview_scrollbar_at(x, y)
                 .or_else(|| self.list_scrollbar_at(Scrollbar::SearchResults, x, y))
                 .unwrap_or(Target::SearchDialog(part));
+        }
+        if let Some(hit) = self.chat.target(x, y) {
+            return Target::Chat(hit);
         }
         // Git 面板最大化时盖在侧栏、编辑区和终端上面：先于它们判断。
         if let Some(target) = self.git_panel_target(x, y) {
@@ -1167,6 +1173,7 @@ impl App {
                 | Target::MarkdownToc(_)
                 | Target::SearchDialog(_)
                 | Target::SearchDock(_)
+                | Target::Chat(_)
                 | Target::Prompt
                 | Target::Search
         )
@@ -1219,6 +1226,7 @@ pub(super) enum Target {
     TreeTool(crate::layout::TreeTool),
     ProjectName,
     SidebarButton,
+    Chat(crate::app::chat::Hit),
     NewTab,
     /// 标签栏无法容纳全部标签时显示在最右端的「⌄」。
     TabList,

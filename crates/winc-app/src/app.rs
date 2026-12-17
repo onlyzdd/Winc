@@ -5,6 +5,7 @@
 //! [`Action`](crate::keymap::Action)，或直接修改状态。
 
 pub(crate) mod animation;
+pub(crate) mod chat;
 pub(crate) mod diff;
 pub(crate) mod editor;
 mod fields;
@@ -157,6 +158,8 @@ type OrderedTask = Box<dyn FnOnce() + Send>;
 /// 后台线程和系统回调（面板、菜单、提示框）送回事件循环的事件。
 #[derive(Debug)]
 pub enum UserEvent {
+    /// The Codex worker has queued chat events.
+    ChatReady,
     /// 语言服务器有事件等待本窗口处理。
     Lsp(u64),
     /// 后台完成服务器查找、项目估算或进程采样。
@@ -537,6 +540,8 @@ pub enum UserEvent {
 /// 键盘焦点所在的区域。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Focus {
+    /// Chat composer or provider settings.
+    Chat,
     Editor,
     Tree,
     /// 文件树上方的过滤框。
@@ -905,6 +910,7 @@ pub(crate) struct WordHighlight {
 ///
 /// 各功能的事件处理方法分布在 `app/` 的子模块中，均只读写本结构的字段。
 pub struct App {
+    pub(crate) chat: chat::Chat,
     /// 本帧绘制时记录的可点击范围与位置。
     pub hits: hits::Hits,
     // 编辑器、配置和历史

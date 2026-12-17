@@ -17,7 +17,7 @@ mod project;
 
 static CONNECTIONS: RwLock<()> = RwLock::new(());
 
-pub(super) fn remote_test() -> RwLockReadGuard<'static, ()> {
+pub(in crate::app) fn remote_test() -> RwLockReadGuard<'static, ()> {
     let guard = CONNECTIONS
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner);

@@ -44,6 +44,16 @@ A blink takes 100–400 ms; Winc goes from a cold start to its first frame in 95
 
 Measured on macOS; results vary with hardware and system load.
 
+## Codex chat in this fork
+
+Build this fork to use **Chat** at the top right of the window. Check the host and folder above the conversation before sending. Winc uses the workspace folder or the parent directory of a standalone file. Switching workspace roots ends the panel session. Hiding the panel keeps the session and any pending work alive.
+
+1. Install Codex CLI with `app-server` support and run `codex login` on the target host. SSH workspaces run Codex through the existing Winc connection using the remote login and configuration. Winc does not forward local Codex credentials or fall back to local execution.
+2. Open **Settings** to choose an executable name or absolute path without arguments and an optional model. Click **Read only** to switch to **Workspace write** if you want Codex to edit files. Neither mode grants permission to escalate. Settings are stored per host in `chat/` in the local Winc configuration directory and shared across projects on that host.
+3. Press **Enter** to send or **Shift+Enter** for a line break. **Stop** or **Esc** in the composer interrupts the turn. You can follow up in the same thread. Stopping leaves completed edits in place. **New chat** clears the panel and starts a separate thread on the next send.
+
+The process starts on the first message. After ten idle minutes, Winc releases it and resumes the same thread by ID on the next message. Winc keeps the transcript in memory. Codex manages its own history on the target host.
+
 ## Features
 
 | Area | Capabilities |

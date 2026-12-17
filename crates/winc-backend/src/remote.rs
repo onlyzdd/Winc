@@ -35,6 +35,7 @@ pub use forward::{
 };
 pub use host::{Host, Shell, arch, host};
 pub use running::{Feed, Running, Stopper, spawn};
+pub(crate) use server::tree::Tree;
 #[cfg(feature = "test-support")]
 pub use server::{Builtin, register_builtin};
 pub use server::{answer_from_server, serve};

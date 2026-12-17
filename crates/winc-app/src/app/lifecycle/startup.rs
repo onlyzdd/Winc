@@ -76,6 +76,7 @@ impl App {
             lsp: Default::default(),
             backup: backup::BackupState::default(),
             opened_terminal: None,
+            chat: Default::default(),
             one_off: Default::default(),
             palette,
             themes,

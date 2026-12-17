@@ -18,6 +18,7 @@ use crate::layout::{
     icon_tile, row_actions, theme_tile,
 };
 
+mod chat;
 mod editor;
 #[cfg(unix)]
 mod git;
@@ -27,7 +28,7 @@ mod input;
 mod lsp;
 mod preview;
 #[cfg(unix)]
-mod remote;
+pub(super) mod remote;
 mod selected;
 mod settings;
 mod table;

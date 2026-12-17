@@ -613,6 +613,16 @@ impl App {
 
     /// 返回鼠标所在输入框对应的焦点；只考虑正在显示的输入框。
     pub(in crate::app) fn field_at(&self, x: f32, y: f32) -> Option<Focus> {
+        if matches!(
+            self.chat.target(x, y),
+            Some(
+                crate::app::chat::Hit::Prompt
+                    | crate::app::chat::Hit::Program
+                    | crate::app::chat::Hit::Model
+            )
+        ) {
+            return Some(Focus::Chat);
+        }
         let visible = [
             (Focus::Search, self.bars.find.open, &self.bars.find.input),
             (

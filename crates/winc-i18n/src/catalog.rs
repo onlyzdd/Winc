@@ -20,6 +20,7 @@ macro_rules! catalog {
 
 catalog![
     "common",
+    "chat",
     "commands",
     "editor",
     "workspace",

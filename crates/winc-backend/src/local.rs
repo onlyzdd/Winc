@@ -1,5 +1,5 @@
-//! 只作用于本机文件的基础操作：原子替换用的临时文件、落盘和改名，以及关闭后删除的临时文件和
-//! 按偏移写入。
+//! 只作用于本机的基础操作：原子替换用的临时文件、落盘和改名，以及关闭后删除的临时文件和
+//! 按偏移写入，以及通过管道与本机程序通信。
 //!
 //! 参数是本机路径和已打开的本机文件，不接受虚拟路径；[`fs::save`](crate::fs::save) 的本机实现
 //! 和只访问本机的调用方（配置、备份）使用。
@@ -12,6 +12,53 @@ pub(crate) use desktop::is_desktop;
 
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+
+use crate::remote::Tree;
+
+/// 通过管道与本机程序通信。释放句柄时结束并回收程序及其子进程。
+pub struct PipedProcess {
+    child: Child,
+    tree: Option<Tree>,
+}
+
+impl PipedProcess {
+    /// 在本机目录 `root` 启动后台程序，返回进程句柄和读写管道。
+    ///
+    /// # Errors
+    ///
+    /// 目录在远端、启动程序失败或无法建立管道时返回错误。
+    pub fn spawn(
+        command: &mut Command,
+        root: &Path,
+    ) -> std::io::Result<(Self, ChildStdin, ChildStdout)> {
+        crate::ensure_local(root)?;
+        Tree::prepare(command);
+        let child = command
+            .current_dir(root)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
+        let tree = Tree::of(&child);
+        let mut owner = Self { child, tree };
+        let (Some(input), Some(output)) = (owner.child.stdin.take(), owner.child.stdout.take())
+        else {
+            return Err(std::io::Error::other("Missing child process pipe"));
+        };
+        Ok((owner, input, output))
+    }
+}
+
+impl Drop for PipedProcess {
+    fn drop(&mut self) {
+        if let Some(tree) = &self.tree {
+            // 句柄始终由本类型持有，子进程尚未被回收。
+            tree.kill(false);
+        }
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
 
 /// 把写好的临时文件 `temp` 改名为 `path`，替换原有的文件。
 ///

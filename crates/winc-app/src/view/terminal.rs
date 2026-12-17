@@ -753,7 +753,7 @@ fn draw_header(app: &mut App, frame: &mut Frame<'_>, card: Rect) {
     } else {
         tab_start
     };
-    let controls = app.layout.controls;
+    let controls = app.chat.toggle;
     let end = if controls.w > 0.0 && overlaps_header(controls) && controls.x < header.right() {
         controls.x - TAB_GAP
     } else {

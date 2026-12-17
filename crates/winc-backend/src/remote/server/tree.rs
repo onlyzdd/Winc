@@ -6,7 +6,7 @@
 use std::process::{Child, Command};
 
 /// 命令连同它启动的进程。
-pub(super) struct Tree {
+pub(crate) struct Tree {
     /// 进程组（组长即命令的进程号）。
     #[cfg(unix)]
     group: i32,
@@ -19,7 +19,7 @@ impl Tree {
     /// 设置 `command`，使它启动后可以连同子进程一起结束；在启动之前调用。
     ///
     /// Windows 上同时不为命令新建控制台窗口：服务进程在后台运行，没有用户看得到的窗口。
-    pub(super) fn prepare(command: &mut Command) {
+    pub(crate) fn prepare(command: &mut Command) {
         #[cfg(unix)]
         std::os::unix::process::CommandExt::process_group(command, 0);
         #[cfg(windows)]
@@ -39,7 +39,7 @@ impl Tree {
     ///
     /// Windows 上命令启动后才放进作业对象：在此之前启动的子进程不在其中。命令通常要先完成
     /// 初始化才会启动别的进程，这段时间极短。
-    pub(super) fn of(child: &Child) -> Option<Self> {
+    pub(crate) fn of(child: &Child) -> Option<Self> {
         #[cfg(unix)]
         return i32::try_from(child.id()).ok().map(|group| Self { group });
         #[cfg(windows)]
@@ -52,7 +52,7 @@ impl Tree {
     /// 这时又有进程用着这个号码，就是别的程序，不发信号。
     // Unix 上只有对 `libc` 的两次调用、Windows 上只有一次系统调用需要 `unsafe`。
     #[allow(unsafe_code)]
-    pub(super) fn kill(&self, reaped: bool) {
+    pub(crate) fn kill(&self, reaped: bool) {
         #[cfg(unix)]
         {
             // SAFETY: `getsid` 只查询，没有这个进程时返回 -1。

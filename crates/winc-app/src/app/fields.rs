@@ -45,6 +45,13 @@ impl App {
     /// 返回当前持有焦点的输入框；焦点不在输入框上时返回 `None`。
     pub(super) fn focused_field(&mut self) -> Option<&mut TextField> {
         match self.focus {
+            Focus::Chat => Some(if !self.chat.editing {
+                &mut self.chat.prompt
+            } else if self.chat.model_focus {
+                &mut self.chat.model
+            } else {
+                &mut self.chat.program
+            }),
             Focus::Search => Some(&mut self.bars.find.input),
             Focus::Replace => Some(&mut self.bars.find.replace_input),
             Focus::Prompt => self.prompt_field_mut(),

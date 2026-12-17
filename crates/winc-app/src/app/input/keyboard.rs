@@ -254,6 +254,7 @@ impl App {
             | Focus::Dialog
             | Focus::PluginInput => {}
             Focus::Tree => self.on_key_tree(&event.logical_key),
+            Focus::Chat => self.on_key_chat(event, &base, cmd),
             Focus::TreeFilter => self.on_key_tree_filter(event, &base, cmd),
             Focus::GlobalQuery
             | Focus::GlobalReplace

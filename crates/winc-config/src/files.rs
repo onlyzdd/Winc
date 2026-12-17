@@ -197,7 +197,7 @@ fn simplify_verbatim(path: PathBuf) -> PathBuf {
 /// # Errors
 ///
 /// 目录创建失败、临时文件写入或落盘失败、改名失败时返回对应的 `std::io::Error`。
-pub(crate) fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
+pub fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
     write_atomic_as(path, text.as_bytes(), false)
 }
 

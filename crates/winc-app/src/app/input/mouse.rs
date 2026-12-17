@@ -207,6 +207,28 @@ impl App {
             return;
         }
         self.dismiss_hover_card();
+        if self.chat.open
+            && self.chat.card.contains(x, y)
+            && !self.covered_by_overlay(x, y)
+            && self.search_dialog_part_at(x, y).is_none()
+        {
+            let dy = match delta {
+                MouseScrollDelta::LineDelta(_, lines) => lines * 54.0,
+                MouseScrollDelta::PixelDelta(p) => {
+                    p.y as f32 / self.frame.renderer.as_ref().map_or(1.0, |r| r.scale())
+                }
+            };
+            if !self.chat.editing {
+                if self.chat.prompt.view.area.contains(x, y) {
+                    self.chat.prompt.view.scroll -= dy;
+                } else {
+                    self.chat.scroll = (self.chat.scroll - dy).clamp(0.0, self.chat.max_scroll);
+                    self.chat.follow = self.chat.scroll >= self.chat.max_scroll;
+                }
+                self.request_redraw();
+            }
+            return;
+        }
         if self.git.log.refs_popover.is_some() && !self.covered_by_overlay(x, y) {
             let dy = match delta {
                 MouseScrollDelta::LineDelta(_, lines) => lines * 3.0 * crate::app::PICKER_ROW,

@@ -2,6 +2,7 @@
 
 use super::super::touch;
 use super::*;
+use crate::app::chat::Hit as ChatHit;
 use crate::app::git::panel::PanelHit;
 
 impl App {
@@ -38,6 +39,14 @@ impl App {
             Target::NoticeButton(..)
                 | Target::NoticeClose(_)
                 | Target::TreeTool(_)
+                | Target::Chat(
+                    ChatHit::Toggle
+                        | ChatHit::New
+                        | ChatHit::Settings
+                        | ChatHit::Save
+                        | ChatHit::Send
+                        | ChatHit::Stop
+                )
                 | Target::SidebarButton
                 | Target::NewTab
                 | Target::Preview(_)
@@ -222,6 +231,22 @@ impl App {
                 _ if left => _ = self.click_picker(x, y),
                 _ if !self.layout.picker.contains(x, y) => self.close_picker(),
                 _ => {}
+            }
+            return;
+        }
+
+        // The floating card in a narrow window can cover a background pane or a terminal.
+        // Resolve it before changing the active pane (and potentially the workspace root).
+        if !self.settings.open
+            && !self.overlays.has_dialog()
+            && let target @ Target::Chat(hit) = self.target_at(x, y)
+        {
+            if button == MouseButton::Left && !control_click {
+                if self.settles_outside_press(&target) {
+                    self.settle_outside_press();
+                }
+                self.reset_blink();
+                self.chat_click(hit);
             }
             return;
         }
@@ -561,6 +586,7 @@ impl App {
             Target::TreeTool(tool) => self.run_tree_tool(tool),
             Target::TreeMore => self.open_tree_tools_menu(),
             Target::ProjectName => self.open_project_menu(),
+            Target::Chat(hit) => self.chat_click(hit),
             Target::SidebarButton => self.toggle_sidebar(),
             Target::NewTab => self.press_new_tab(),
             Target::TabList => self.open_tab_list_menu(),

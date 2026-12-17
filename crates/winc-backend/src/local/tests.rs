@@ -60,3 +60,37 @@ fn volumes_without_full_sync_fall_back_to_fsync() {
     let error = sync_fallback(failed(), || panic!("不应改用 fsync")).unwrap_err();
     assert_eq!(error.raw_os_error(), Some(libc::EIO));
 }
+
+#[test]
+fn piped_process_rejects_a_remote_working_directory() {
+    let target = crate::Target::new("chat-loopback").unwrap();
+    let root = crate::virtual_path(&target, b"/");
+    let error = PipedProcess::spawn(&mut Command::new("unused"), &root)
+        .err()
+        .expect("remote path");
+    assert_eq!(error.kind(), crate::ensure_local(&root).unwrap_err().kind());
+}
+
+/// 即使孙进程还持有输出管道，释放句柄也能使读端及时收到 EOF。
+#[cfg(unix)]
+#[test]
+fn dropping_a_piped_process_closes_descendant_pipes() {
+    use std::io::Read;
+    let dir = scratch("piped");
+    let mut command = Command::new("sh");
+    command.args(["-c", "sleep 12 & printf x; wait"]);
+    let (owner, _input, mut output) = PipedProcess::spawn(&mut command, &dir).unwrap();
+    output.read_exact(&mut [0]).unwrap();
+    drop(owner);
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(output.read(&mut [0]));
+    });
+    assert_eq!(
+        rx.recv_timeout(std::time::Duration::from_secs(3))
+            .unwrap()
+            .unwrap(),
+        0
+    );
+    std::fs::remove_dir_all(dir).unwrap();
+}
